@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sehha Plus — Smart Clinic Management</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --lime: #C8F04A;
+    --lime-dark: #9DC832;
+    --navy: #0E1A2E;
+    --navy-mid: #1A2D4A;
+    --navy-light: #243855;
+    --cream: #F8F6F1;
+    --white: #FFFFFF;
+    --muted: #8896A8;
+    --border: rgba(14,26,46,0.1);
+    --card-shadow: 0 2px 20px rgba(14,26,46,0.07);
+    --card-shadow-hover: 0 8px 40px rgba(14,26,46,0.13);
+    --success: #2ECC71;
+    --warning: #F39C12;
+    --danger: #E74C3C;
+    --info: #3498DB;
+    --radius-sm: 12px;
+    --radius-md: 18px;
+    --radius-lg: 24px;
+    --radius-xl: 32px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--navy); }
+  #root { height: 100%; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(14,26,46,0.15); border-radius: 4px; }
+
+  /* Global animations */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes slideIn { from { opacity:0; transform:translateX(-12px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.05); } }
+  @keyframes confetti { 0% { transform:translateY(0) rotate(0deg); opacity:1; } 100% { transform:translateY(-60px) rotate(720deg); opacity:0; } }
+  @keyframes shimmer { 0% { background-position:-200% 0; } 100% { background-position:200% 0; } }
+  @keyframes dotBounce { 0%,80%,100% { transform:scale(0); } 40% { transform:scale(1); } }
+  @keyframes ringPop { 0% { transform:scale(0.5); opacity:0; } 60% { transform:scale(1.1); } 100% { transform:scale(1); opacity:1; } }
+
+  .fade-up { animation: fadeUp 0.4s ease both; }
+  .slide-in { animation: slideIn 0.3s ease both; }
+
+  /* NAV */
+  .app-shell { display:flex; flex-direction:column; height:100vh; max-width:430px; margin:0 auto; background:var(--cream); position:relative; overflow:hidden; }
+  .top-bar { padding:16px 20px 8px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+  .logo { font-family:'Sora',sans-serif; font-weight:700; font-size:20px; color:var(--navy); letter-spacing:-0.5px; }
+  .logo span { color:var(--lime-dark); }
+  .page-content { flex:1; overflow-y:auto; overflow-x:hidden; padding-bottom:90px; }
+  .bottom-nav { position:absolute; bottom:0; left:0; right:0; background:var(--navy); border-radius:var(--radius-lg) var(--radius-lg) 0 0; padding:12px 8px 20px; display:flex; justify-content:space-around; z-index:100; }
+  .nav-item { display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; padding:6px 16px; border-radius:var(--radius-sm); transition:all 0.2s; color:rgba(255,255,255,0.4); font-size:11px; font-weight:500; }
+  .nav-item.active { color:var(--lime); }
+  .nav-item .nav-icon { font-size:22px; transition:transform 0.2s; }
+  .nav-item.active .nav-icon { transform:scale(1.15); }
+
+  /* CARDS */
+  .card { background:var(--white); border-radius:var(--radius-lg); padding:20px; box-shadow:var(--card-shadow); transition:box-shadow 0.2s, transform 0.2s; }
+  .card:active { transform:scale(0.98); box-shadow:var(--card-shadow-hover); }
+  .card-navy { background:var(--navy); color:white; }
+  .card-lime { background:var(--lime); color:var(--navy); }
+
+  /* BUTTONS */
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:500; border-radius:var(--radius-md); transition:all 0.2s; outline:none; }
+  .btn-primary { background:var(--navy); color:white; padding:14px 24px; font-size:15px; }
+  .btn-primary:active { transform:scale(0.97); background:var(--navy-mid); }
+  .btn-lime { background:var(--lime); color:var(--navy); padding:14px 24px; font-size:15px; font-weight:600; }
+  .btn-lime:active { transform:scale(0.97); background:var(--lime-dark); }
+  .btn-ghost { background:rgba(14,26,46,0.06); color:var(--navy); padding:14px 24px; font-size:15px; }
+  .btn-ghost:active { background:rgba(14,26,46,0.12); }
+  .btn-danger { background:rgba(231,76,60,0.1); color:var(--danger); padding:14px 24px; font-size:15px; }
+  .btn-icon { width:42px; height:42px; border-radius:50%; background:rgba(14,26,46,0.06); }
+  .btn-full { width:100%; }
+
+  /* CHIPS/BADGES */
+  .badge { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:100px; font-size:12px; font-weight:500; }
+  .badge-lime { background:rgba(200,240,74,0.2); color:#5A7A00; }
+  .badge-navy { background:rgba(14,26,46,0.08); color:var(--navy-mid); }
+  .badge-success { background:rgba(46,204,113,0.15); color:#1a7a42; }
+  .badge-warning { background:rgba(243,156,18,0.15); color:#7a5a00; }
+  .badge-danger { background:rgba(231,76,60,0.15); color:#8a2020; }
+
+  /* INPUTS */
+  .input { width:100%; padding:14px 16px; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-family:'DM Sans',sans-serif; font-size:15px; color:var(--navy); background:var(--white); outline:none; transition:border 0.2s; }
+  .input:focus { border-color:var(--navy); }
+  .input-label { font-size:13px; font-weight:500; color:var(--muted); margin-bottom:6px; display:block; }
+
+  /* SECTION */
+  .section { padding:0 20px; margin-bottom:24px; }
+  .section-title { font-family:'Sora',sans-serif; font-weight:600; font-size:17px; color:var(--navy); margin-bottom:14px; }
+  .section-sub { font-size:13px; color:var(--muted); margin-bottom:14px; }
+
+  /* AVATAR */
+  .avatar { border-radius:50%; object-fit:cover; }
+  .avatar-initials { border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:14px; }
+
+  /* PROGRESS BAR */
+  .progress-track { height:8px; background:rgba(14,26,46,0.08); border-radius:100px; overflow:hidden; }
+  .progress-fill { height:100%; background:var(--lime-dark); border-radius:100px; transition:width 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+
+  /* DIVIDER */
+  .divider { height:1px; background:var(--border); margin:16px 0; }
+
+  /* LOADING DOTS */
+  .loading-dots { display:flex; gap:4px; }
+  .loading-dots span { width:6px; height:6px; border-radius:50%; background:var(--navy); animation:dotBounce 1.4s infinite ease-in-out; }
+  .loading-dots span:nth-child(2) { animation-delay:.2s; }
+  .loading-dots span:nth-child(3) { animation-delay:.4s; }
+
+  /* MODAL OVERLAY */
+  .modal-overlay { position:absolute; inset:0; background:rgba(14,26,46,0.5); z-index:200; display:flex; align-items:flex-end; backdrop-filter:blur(4px); }
+  .modal-sheet { background:var(--white); border-radius:var(--radius-xl) var(--radius-xl) 0 0; padding:24px 20px 40px; width:100%; animation:fadeUp 0.3s ease; }
+  .modal-handle { width:40px; height:4px; background:rgba(14,26,46,0.15); border-radius:100px; margin:0 auto 20px; }
+
+  /* TOAST */
+  .toast { position:absolute; top:16px; left:20px; right:20px; background:var(--navy); color:white; padding:14px 16px; border-radius:var(--radius-md); display:flex; align-items:center; gap:10px; font-size:14px; z-index:300; animation:fadeUp 0.3s ease; box-shadow:0 8px 30px rgba(14,26,46,0.3); }
+
+  /* TABS */
+  .tabs { display:flex; gap:4px; background:rgba(14,26,46,0.06); padding:4px; border-radius:var(--radius-sm); }
+  .tab { flex:1; padding:8px; border-radius:10px; font-size:13px; font-weight:500; text-align:center; cursor:pointer; color:var(--muted); transition:all 0.2s; }
+  .tab.active { background:var(--white); color:var(--navy); box-shadow:0 1px 6px rgba(14,26,46,0.1); }
+
+  /* STAT CARD */
+  .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .stat-card { background:var(--white); border-radius:var(--radius-md); padding:16px; box-shadow:var(--card-shadow); }
+  .stat-label { font-size:12px; color:var(--muted); margin-bottom:6px; }
+  .stat-value { font-family:'Sora',sans-serif; font-size:24px; font-weight:700; color:var(--navy); }
+  .stat-delta { font-size:12px; margin-top:4px; }
+  .stat-delta.up { color:var(--success); }
+  .stat-delta.down { color:var(--danger); }
+
+  /* TIMELINE */
+  .timeline-item { display:flex; gap:14px; position:relative; }
+  .timeline-item + .timeline-item { margin-top:20px; }
+  .timeline-dot { width:12px; height:12px; border-radius:50%; flex-shrink:0; margin-top:4px; }
+  .timeline-line { position:absolute; left:5px; top:18px; bottom:-20px; width:2px; background:var(--border); }
+
+  /* FLOATING ACTION BUTTON */
+  .fab { position:absolute; bottom:100px; right:20px; width:56px; height:56px; border-radius:50%; background:var(--lime); display:flex; align-items:center; justify-content:center; font-size:24px; box-shadow:0 4px 20px rgba(200,240,74,0.4); cursor:pointer; z-index:50; border:none; transition:transform 0.2s; }
+  .fab:active { transform:scale(0.93); }
+
+  /* LOYALTY STARS */
+  .star { display:inline-block; color:var(--lime-dark); font-size:16px; }
+  .star.empty { color:rgba(14,26,46,0.1); }
+
+  /* CONFETTI PARTICLE */
+  .confetti-particle { position:absolute; width:8px; height:8px; border-radius:2px; animation:confetti 0.8s ease forwards; pointer-events:none; }
+
+  /* CALENDAR GRID */
+  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .cal-day { aspect-ratio:1; display:flex; align-items:center; justify-content:center; border-radius:10px; font-size:13px; cursor:pointer; font-weight:500; transition:all 0.15s; color:var(--navy); }
+  .cal-day.today { background:rgba(14,26,46,0.08); }
+  .cal-day.selected { background:var(--navy); color:white; }
+  .cal-day.busy { background:rgba(231,76,60,0.1); color:var(--danger); }
+  .cal-day.free { background:rgba(200,240,74,0.2); color:#5A7A00; }
+  .cal-day.recommended { background:var(--lime); color:var(--navy); font-weight:600; }
+  .cal-day.disabled { opacity:0.3; pointer-events:none; }
+
+  /* TIME SLOT */
+  .time-slot { padding:12px 16px; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-size:14px; cursor:pointer; transition:all 0.15s; font-weight:500; }
+  .time-slot:hover { border-color:var(--navy); }
+  .time-slot.selected { background:var(--navy); color:white; border-color:var(--navy); }
+  .time-slot.recommended { border-color:var(--lime-dark); background:rgba(200,240,74,0.1); color:var(--navy); }
+  .time-slot.busy { opacity:0.4; pointer-events:none; text-decoration:line-through; }
+  .time-slots-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+
+  /* DASHBOARD VIEW SWITCH */
+  .view-pill { display:flex; background:var(--navy); border-radius:100px; padding:4px; gap:2px; }
+  .view-pill-btn { padding:6px 14px; border-radius:100px; font-size:12px; font-weight:500; cursor:pointer; color:rgba(255,255,255,0.5); transition:all 0.2s; border:none; background:transparent; font-family:'DM Sans',sans-serif; }
+  .view-pill-btn.active { background:var(--lime); color:var(--navy); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ─── SEED DATA ─── */
+const CLINICS = ["Sweifieh","Khalda","Jubeiha","Marka"];
+const DOCTORS = [
+  { id:1, name:"Dr. Maha Al-Hassan",    spec:"General Medicine",  clinic:"Sweifieh", avatar:"MH", color:"#3498DB" },
+  { id:2, name:"Dr. Ramzi Barakat",     spec:"Pediatrics",        clinic:"Khalda",   avatar:"RB", color:"#9B59B6" },
+  { id:3, name:"Dr. Yasmine Saleh",     spec:"Dermatology",       clinic:"Jubeiha",  avatar:"YS", color:"#E91E8C" },
+  { id:4, name:"Dr. Saleem Nasser",     spec:"General Medicine",  clinic:"Marka",    avatar:"SN", color:"#2ECC71" },
+  { id:5, name:"Dr. Nadia Khalil",      spec:"Pediatrics",        clinic:"Sweifieh", avatar:"NK", color:"#F39C12" },
+  { id:6, name:"Dr. Bassam Taher",      spec:"Dermatology",       clinic:"Khalda",   avatar:"BT", color:"#E74C3C" },
+];
+
+const MOCK_APPOINTMENTS = [
+  { id:101, doctorId:1, date:"2025-06-15", time:"10:00", status:"confirmed", clinic:"Sweifieh", notes:"" },
+  { id:102, doctorId:3, date:"2025-06-20", time:"14:30", status:"completed", clinic:"Jubeiha", notes:"Skin check done" },
+  { id:103, doctorId:2, date:"2025-06-12", time:"09:00", status:"missed",    clinic:"Khalda",  notes:"" },
+];
+
+const MOCK_WAITLIST = [
+  { id:1, name:"Hana Abu Ghazaleh", phone:"077-XXX-1234", doctorId:1, joinedAt:"08:30", priority:1 },
+  { id:2, name:"Tariq Mansour",     phone:"079-XXX-5678", doctorId:1, joinedAt:"09:15", priority:2 },
+  { id:3, name:"Lina Barhoum",      phone:"078-XXX-9012", doctorId:1, joinedAt:"09:45", priority:3 },
+];
+
+const MOCK_SCHEDULE = [
+  { time:"09:00", patient:"Walid Khouri",   status:"completed", id:201 },
+  { time:"09:30", patient:"Sara Tarawnih",  status:"completed", id:202 },
+  { time:"10:00", patient:"Omar Freij",     status:"confirmed", id:203 },
+  { time:"10:30", patient:"(Available)",    status:"available", id:204 },
+  { time:"11:00", patient:"Rima Badran",    status:"running-late", id:205 },
+  { time:"11:30", patient:"Karim Zouabi",   status:"confirmed", id:206 },
+  { time:"12:00", patient:"(No-Show)",      status:"missed",    id:207 },
+];
+
+const MANAGER_STATS = {
+  noShowRate: 31, 
+  refillRate: 74,
+  utilization: 82,
+  totalAppointments: 1248,
+  rewardedPatients: 312,
+  avgWaitMinutes: 8,
+  clinics: [
+    { name:"Sweifieh", noShow:28, refill:80, util:85 },
+    { name:"Khalda",   noShow:35, refill:70, util:78 },
+    { name:"Jubeiha",  noShow:27, refill:79, util:84 },
+    { name:"Marka",    noShow:34, refill:67, util:81 },
+  ]
+};
+
+/* ─── CONFETTI ─── */
+function Confetti({ x, y }) {
+  const colors = ["#C8F04A","#0E1A2E","#3498DB","#E74C3C","#F39C12"];
+  return (
+    <div style={{position:"absolute",left:x,top:y,pointerEvents:"none",zIndex:999}}>
+      {[...Array(8)].map((_,i) => (
+        <div key={i} className="confetti-particle" style={{
+          background: colors[i%colors.length],
+          left: (Math.random()*60-30)+"px",
+          animationDelay: (i*0.08)+"s",
+          transform:`rotate(${Math.random()*360}deg)`
+        }}/>
+      ))}
+    </div>
+  );
+}
+
+/* ─── TOAST ─── */
+function Toast({ msg, icon, onDone }) {
+  useEffect(() => { const t=setTimeout(onDone,3000); return ()=>clearTimeout(t); }, []);
+  return <div className="toast"><span style={{fontSize:18}}>{icon}</span><span>{msg}</span></div>;
+}
+
+/* ─── DOCTOR CARD ─── */
+function DoctorCard({ doc, onBook }) {
+  const stars = 4 + Math.random()*0.9|0;
+  return (
+    <div className="card fade-up" style={{cursor:"pointer"}} onClick={()=>onBook(doc)}>
+      <div style={{display:"flex",gap:14,alignItems:"flex-start"}}>
+        <div className="avatar-initials" style={{width:56,height:56,background:doc.color+"22",color:doc.color,fontSize:16,flexShrink:0}}>
+          {doc.avatar}
+        </div>
+        <div style={{flex:1}}>
+          <div style={{fontFamily:"Sora,sans-serif",fontWeight:600,fontSize:15,color:"var(--navy)",marginBottom:2}}>{doc.name}</div>
+          <div style={{fontSize:13,color:"var(--muted)",marginBottom:8}}>{doc.spec} · {doc.clinic}</div>
+          <div style={{display:"flex",alignItems:"center",gap:8}}>
+            <span className="badge badge-lime">⚡ Next: 10:30 AM</span>
+            <span style={{fontSize:12,color:"var(--muted)"}}>★ {(4.7+Math.random()*0.2).toFixed(1)}</span>
+          </div>
+        </div>
+        <button className="btn btn-lime" style={{padding:"8px 14px",fontSize:13,flexShrink:0}} onClick={e=>{e.stopPropagation();onBook(doc);}}>Book</button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── APPOINTMENT CARD ─── */
+function AppointmentCard({ apt, onCancel, onLate, onReschedule }) {
+  const doc = DOCTORS.find(d=>d.id===apt.doctorId);
+  const statusMap = {
+    confirmed: { label:"Confirmed", cls:"badge-success" },
+    completed: { label:"Completed", cls:"badge-navy" },
+    missed:    { label:"Missed",    cls:"badge-danger" },
+  };
+  const s = statusMap[apt.status] || statusMap.confirmed;
+  return (
+    <div className="card fade-up" style={{marginBottom:12}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:12}}>
+        <div>
+          <div style={{fontFamily:"Sora,sans-serif",fontWeight:600,fontSize:15,color:"var(--navy)",marginBottom:3}}>{doc?.name}</div>
+          <div style={{fontSize:13,color:"var(--muted)"}}>{doc?.spec} · {apt.clinic}</div>
+        </div>
+        <span className={`badge ${s.cls}`}>{s.label}</span>
+      </div>
+      <div style={{background:"var(--cream)",borderRadius:"var(--radius-sm)",padding:"10px 14px",marginBottom:12}}>
+        <div style={{fontSize:13,color:"var(--muted)",marginBottom:2}}>📅 {apt.date} at {apt.time}</div>
+        {apt.notes && <div style={{fontSize:13,color:"var(--navy)",marginTop:4}}>📝 {apt.notes}</div>}
+      </div>
+      {apt.status==="confirmed" && (
+        <div style={{display:"flex",gap:8}}>
+          <button className="btn btn-ghost" style={{flex:1,fontSize:13,padding:"10px"}} onClick={()=>onLate(apt)}>🕐 Running Late</button>
+          <button className="btn btn-ghost" style={{flex:1,fontSize:13,padding:"10px"}} onClick={()=>onReschedule(apt)}>📆 Reschedule</button>
+          <button className="btn btn-danger" style={{flex:1,fontSize:13,padding:"10px"}} onClick={()=>onCancel(apt)}>✕ Cancel</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─── LOYALTY WIDGET ─── */
+function LoyaltyWidget({ points=35, showCelebration }) {
+  const max=50, pct=Math.min((points/max)*100,100);
+  return (
+    <div className="card card-navy fade-up" style={{marginBottom:16}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:14}}>
+        <div>
+          <div style={{fontSize:12,color:"rgba(255,255,255,0.5)",marginBottom:4}}>YOUR HEALTH POINTS</div>
+          <div style={{fontFamily:"Sora,sans-serif",fontWeight:700,fontSize:32,color:"var(--lime)",lineHeight:1}}>{points}</div>
+        </div>
+        <div style={{textAlign:"right"}}>
+          <div style={{fontSize:12,color:"rgba(255,255,255,0.5)",marginBottom:4}}>NEXT REWARD</div>
+          <div style={{fontSize:14,color:"white",fontWeight:500}}>{max-points} pts away 🎁</div>
+        </div>
+      </div>
+      <div className="progress-track" style={{marginBottom:10}}>
+        <div className="progress-fill" style={{width:pct+"%"}}/>
+      </div>
+      <div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"rgba(255,255,255,0.4)"}}>
+        <span>0</span>
+        <span style={{color:"var(--lime)",fontSize:12}}>🏆 {max} pts = 10% Discount!</span>
+        <span>{max}</span>
+      </div>
+      {points>=50 && (
+        <div style={{marginTop:14,background:"var(--lime)",borderRadius:"var(--radius-sm)",padding:"12px",textAlign:"center"}}>
+          <div style={{fontSize:14,fontWeight:700,color:"var(--navy)"}}>🎉 Reward Unlocked! 10% Off Your Next Visit</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─── CALENDAR CONNECT ─── */
+function CalendarConnect({ onConnect, connected }) {
+  const [loading,setLoading]=useState(false);
+  const handleConnect=()=>{
+    setLoading(true);
+    setTimeout(()=>{ setLoading(false); onConnect(); },1800);
+  };
+  if(connected) return (
+    <div className="card fade-up" style={{display:"flex",alignItems:"center",gap:12,marginBottom:16}}>
+      <div style={{width:40,height:40,background:"rgba(46,204,113,0.1)",borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20}}>✅</div>
+      <div style={{flex:1}}>
+        <div style={{fontWeight:600,fontSize:14,color:"var(--navy)"}}>Google Calendar Connected</div>
+        <div style={{fontSize:12,color:"var(--muted)"}}>Smart scheduling is active</div>
+      </div>
+      <span className="badge badge-success">Live</span>
+    </div>
+  );
+  return (
+    <div className="card fade-up" style={{marginBottom:16}}>
+      <div style={{display:"flex",gap:12,marginBottom:14}}>
+        <div style={{width:40,height:40,background:"rgba(52,152,219,0.1)",borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20}}>📅</div>
+        <div>
+          <div style={{fontWeight:600,fontSize:14,color:"var(--navy)",marginBottom:2}}>Smart Calendar Scheduling</div>
+          <div style={{fontSize:12,color:"var(--muted)"}}>We only use your calendar to help you avoid scheduling conflicts.</div>
+        </div>
+      </div>
+      <button className="btn btn-primary btn-full" onClick={handleConnect} disabled={loading}>
+        {loading ? <><div className="loading-dots"><span/><span/><span/></div> Connecting...</> : "🔗 Connect Google Calendar"}
+      </button>
+    </div>
+  );
+}
+
+/* ─── BOOKING FLOW ─── */
+function BookingFlow({ doctor, onClose, onBooked, calendarConnected }) {
+  const [step,setStep]=useState(0);
+  const [selectedDate,setSelectedDate]=useState(null);
+  const [selectedTime,setSelectedTime]=useState(null);
+
+  const days = [15,16,17,18,19,20,21,22,23,24,25,26,27,28];
+  const timeSlots = [
+    {t:"09:00",type:"busy"},{t:"09:30",type:"free"},{t:"10:00",type:"recommended"},
+    {t:"10:30",type:"free"},{t:"11:00",type:"busy"},{t:"11:30",type:"recommended"},
+    {t:"12:00",type:"free"},{t:"14:00",type:"free"},{t:"14:30",type:"recommended"},
+  ];
+  const dayTypes = {15:"busy",16:"free",17:"recommended",18:"free",19:"busy",20:"recommended",21:"free",22:"busy",23:"recommended"};
+
+  return (
+    <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal-sheet">
+        <div className="modal-handle"/>
+        <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:20}}>
+          <button className="btn btn-icon" onClick={step===0?onClose:()=>setStep(step-1)}>←</button>
+          <div style={{flex:1}}>
+            <div style={{fontFamily:"Sora",fontWeight:700,fontSize:17,color:"var(--navy)"}}>{doctor.name}</div>
+            <div style={{fontSize:13,color:"var(--muted)"}}>{doctor.spec} · {doctor.clinic}</div>
+          </div>
+        </div>
+
+        {step===0 && (
+          <div className="fade-up">
+            <div style={{fontWeight:600,fontSize:14,color:"var(--navy)",marginBottom:12}}>Choose a Date</div>
+            {calendarConnected && (
+              <div style={{background:"rgba(200,240,74,0.15)",borderRadius:"var(--radius-sm)",padding:"10px 12px",marginBottom:12,fontSize:12,color:"#5A7A00"}}>
+                ✨ <strong>Recommended times</strong> are highlighted based on your calendar
+              </div>
+            )}
+            <div style={{display:"flex",gap:6,overflowX:"auto",paddingBottom:4,marginBottom:16}}>
+              {days.map(d=>{
+                const type = calendarConnected ? (dayTypes[d]||"free") : "free";
+                return (
+                  <div key={d} onClick={()=>{setSelectedDate(d);setStep(1);}} style={{
+                    flexShrink:0,width:52,height:68,borderRadius:"var(--radius-sm)",display:"flex",flexDirection:"column",
+                    alignItems:"center",justifyContent:"center",cursor:"pointer",border:"1.5px solid",
+                    borderColor:selectedDate===d?"var(--navy)":"var(--border)",
+                    background:type==="recommended"?"var(--lime)":type==="busy"?"rgba(231,76,60,0.08)":"var(--white)",
+                    transition:"all 0.15s"
+                  }}>
+                    <div style={{fontSize:10,color:type==="recommended"?"var(--navy)":type==="busy"?"var(--danger)":"var(--muted)",marginBottom:2}}>Jun</div>
+                    <div style={{fontFamily:"Sora",fontWeight:700,fontSize:18,color:type==="busy"?"var(--danger)":"var(--navy)"}}>{d}</div>
+                    {type==="recommended" && <div style={{fontSize:8,color:"var(--navy-mid)",marginTop:2}}>Best!</div>}
+                    {type==="busy" && <div style={{fontSize:8,color:"var(--danger)",marginTop:2}}>Busy</div>}
+                  </div>
+                );
+              })}
+            </div>
+            <div style={{display:"flex",gap:12,fontSize:12,color:"var(--muted)"}}>
+              <span>🟢 Free</span>
+              <span>⭐ Recommended</span>
+              <span>🔴 Conflict</span>
+            </div>
+          </div>
+        )}
+
+        {step===1 && (
+          <div className="fade-up">
+            <div style={{fontWeight:600,fontSize:14,color:"var(--navy)",marginBottom:12}}>Available Times — Jun {selectedDate}</div>
+            <div className="time-slots-grid" style={{marginBottom:16}}>
+              {timeSlots.map(s=>(
+                <div key={s.t} className={`time-slot ${s.type} ${selectedTime===s.t?"selected":""}`} onClick={()=>s.type!=="busy"&&setSelectedTime(s.t)}>
+                  {s.t}
+                  {s.type==="recommended" && <div style={{fontSize:10,opacity:0.7}}>★ Best fit</div>}
+                  {s.type==="busy" && <div style={{fontSize:10}}>Conflict</div>}
+                </div>
+              ))}
+            </div>
+            {selectedTime && (
+              <button className="btn btn-lime btn-full" onClick={()=>setStep(2)}>
+                Confirm {selectedTime} →
+              </button>
+            )}
+          </div>
+        )}
+
+        {step===2 && (
+          <div className="fade-up">
+            <div style={{fontWeight:600,fontSize:14,color:"var(--navy)",marginBottom:16}}>Appointment Summary</div>
+            <div className="card" style={{background:"var(--cream)",marginBottom:16}}>
+              <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}>
+                <span style={{fontSize:13,color:"var(--muted)"}}>Doctor</span>
+                <span style={{fontSize:13,fontWeight:600,color:"var(--navy)"}}>{doctor.name}</span>
+              </div>
+              <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}>
+                <span style={{fontSize:13,color:"var(--muted)"}}>Date</span>
+                <span style={{fontSize:13,fontWeight:600,color:"var(--navy)"}}>Jun {selectedDate}, 2025</span>
+              </div>
+              <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}>
+                <span style={{fontSize:13,color:"var(--muted)"}}>Time</span>
+                <span style={{fontSize:13,fontWeight:600,color:"var(--navy)"}}>{selectedTime}</span>
+              </div>
+              <div style={{display:"flex",justifyContent:"space-between"}}>
+                <span style={{fontSize:13,color:"var(--muted)"}}>Clinic</span>
+                <span style={{fontSize:13,fontWeight:600,color:"var(--navy)"}}>{doctor.clinic}</span>
+              </div>
+            </div>
+            <div style={{background:"rgba(200,240,74,0.12)",borderRadius:"var(--radius-sm)",padding:"10px 12px",marginBottom:16,fontSize:12,color:"#5A7A00"}}>
+              🏆 Attending on time earns you <strong>+10 Health Points</strong>
+            </div>
+            <button className="btn btn-lime btn-full" style={{marginBottom:8}} onClick={()=>{ onBooked(doctor,selectedDate,selectedTime); onClose(); }}>
+              ✅ Confirm Booking
+            </button>
+            <button className="btn btn-ghost btn-full" onClick={onClose}>Cancel</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ─── ONE-CLICK CANCEL MODAL ─── */
+function CancelModal({ apt, onClose, onCancel, onLate, onReschedule }) {
+  const doc = DOCTORS.find(d=>d.id===apt.doctorId);
+  const [mode,setMode]=useState(null); // null | 'cancel' | 'late' | 'reschedule'
+  const [lateMin,setLateMin]=useState(15);
+  const [sent,setSent]=useState(false);
+
+  const handleLate=()=>{
+    setSent(true);
+    setTimeout(()=>{ onLate(apt,lateMin); onClose(); },1500);
+  };
+  const handleCancel=()=>{ onCancel(apt); onClose(); };
+
+  return (
+    <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal-sheet">
+        <div className="modal-handle"/>
+        {!mode && (
+          <div className="fade-up">
+            <div style={{textAlign:"center",marginBottom:20}}>
+              <div style={{fontFamily:"Sora",fontWeight:700,fontSize:18,color:"var(--navy)",marginBottom:6}}>How can we help?</div>
+              <div style={{fontSize:13,color:"var(--muted)"}}>Your appointment with <strong>{doc?.name}</strong> at {apt.time}</div>
+            </div>
+            <div style={{display:"flex",flexDirection:"column",gap:10}}>
+              <button className="btn btn-ghost btn-full" style={{justifyContent:"flex-start",padding:"16px 18px",borderRadius:"var(--radius-md)",border:"1.5px solid var(--border)"}} onClick={()=>setMode("late")}>
+                <span style={{fontSize:20}}>🕐</span>
+                <div style={{textAlign:"left"}}>
+                  <div style={{fontSize:14,fontWeight:600,color:"var(--navy)"}}>I'm running late</div>
+                  <div style={{fontSize:12,color:"var(--muted)"}}>Let the clinic know you're on your way</div>
+                </div>
+              </button>
+              <button className="btn btn-ghost btn-full" style={{justifyContent:"flex-start",padding:"16px 18px",borderRadius:"var(--radius-md)",border:"1.5px solid var(--border)"}} onClick={()=>setMode("reschedule")}>
+                <span style={{fontSize:20}}>📆</span>
+                <div style={{textAlign:"left"}}>
+                  <div style={{fontSize:14,fontWeight:600,color:"var(--navy)"}}>Reschedule my appointment</div>
+                  <div style={{fontSize:12,color:"var(--muted)"}}>Pick a different time that works better</div>
+                </div>
+              </button>
+              <button className="btn btn-ghost btn-full" style={{justifyContent:"flex-start",padding:"16px 18px",borderRadius:"var(--radius-md)",border:"1.5px solid var(--border)"}} onClick={()=>setMode("cancel")}>
+                <span style={{fontSize:20}}>✕</span>
+                <div style={{textAlign:"left"}}>
+                  <div style={{fontSize:14,fontWeight:600,color:"var(--navy)"}}>Cancel appointment</div>
+                  <div style={{fontSize:12,color:"var(--muted)"}}>Free this slot for another patient</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {mode==="late" && !sent && (
+          <div className="fade-up">
+            <div style={{textAlign:"center",marginBottom:20}}>
+              <div style={{fontSize:40,marginBottom:8}}>🚗</div>
+              <div style={{fontFamily:"Sora",fontWeight:700,fontSize:18,color:"var(--navy)",marginBottom:6}}>How late will you be?</div>
+              <div style={{fontSize:13,color:"var(--muted)"}}>The clinic will hold your slot for you</div>
+            </div>
+            <div style={{display:"flex",gap:8,justifyContent:"center",marginBottom:20}}>
+              {[5,10,15,20,30].map(m=>(
+                <div key={m} onClick={()=>setLateMin(m)} style={{
+                  width:52,height:52,borderRadius:12,display:"flex",flexDirection:"column",alignItems:"center",
+                  justifyContent:"center",border:"1.5px solid",cursor:"pointer",transition:"all 0.15s",
+                  borderColor:lateMin===m?"var(--navy)":"var(--border)",
+                  background:lateMin===m?"var(--navy)":"var(--white)",
+                  color:lateMin===m?"white":"var(--navy)"
+                }}>
+                  <div style={{fontWeight:700,fontSize:16}}>{m}</div>
+                  <div style={{fontSize:9}}>min</div>
+                </div>
+              ))}
+            </div>
+            <button className="btn btn-lime btn-full" style={{marginBottom:8}} onClick={handleLate}>
+              📲 Notify Clinic — {lateMin} Min Late
+            </button>
+            <button className="btn btn-ghost btn-full" onClick={()=>setMode(null)}>Back</button>
+          </div>
+        )}
+
+        {mode==="late" && sent && (
+          <div className="fade-up" style={{textAlign:"center",padding:"20px 0"}}>
+            <div style={{fontSize:50,marginBottom:12}}>✅</div>
+            <div style={{fontFamily:"Sora",fontWeight:700,fontSize:18,color:"var(--navy)",marginBottom:6}}>Clinic Notified!</div>
+            <div style={{fontSize:13,color:"var(--muted)"}}>Your slot is held. See you soon!</div>
+          </div>
+        )}
+
+        {mode==="cancel" && (
+          <div className="fade-up">
+            <div style={{textAlign:"center",marginBottom:20}}>
+              <div style={{fontSize:40,marginBottom:8}}>💙</div>
+              <div style={{fontFamily:"Sora",fontWeight:700,fontSize:18,color:"var(--navy)",marginBottom:6}}>Cancel Appointment</div>
+              <div style={{fontSize:13,color:"var(--muted)",lineHeight:1.6}}>
+                That's okay! Cancelling helps free up your slot for another patient who needs it. You won't be charged anything.
+              </div>
+            </div>
+            <div style={{background:"rgba(200,240,74,0.12)",borderRadius:"var(--radius-sm)",padding:"12px 14px",marginBottom:16,fontSize:13,color:"#5A7A00",lineHeight:1.6}}>
+              🤝 <strong>Your cancelled slot will be offered to patients on the waitlist immediately.</strong>
+            </div>
+            <button className="btn btn-danger btn-full" style={{marginBottom:8}} onClick={handleCancel}>
+              Confirm Cancellation
+            </button>
+            <button className="btn btn-ghost btn-full" onClick={()=>setMode(null)}>Keep My Appointment</button>
+          </div>
+        )}
+
+        {mode==="reschedule" && (
+          <div className="fade-up">
+            <div style={{textAlign:"center",marginBottom:20}}>
+              <div style={{fontSize:40,marginBottom:8}}>📆</div>
+              <div style={{fontFamily:"Sora",fontWeight:700,fontSize:18,color:"var(--navy)",marginBottom:6}}>Choose New Time</div>
+            </div>
+            <div style={{display:"flex",gap:8,justifyContent:"center",marginBottom:16}}>
+              {[18,19,20,21,22,23].map(d=>(
+                <div key={d} style={{
+                  width:48,height:60,borderRadius:12,display:"flex",flexDirection:"column",alignItems:"center",
+                  justifyContent:"center",border:"1.5px solid var(--border)",cursor:"pointer",background:"var(--white)"
+                }}>
+                  <div style={{fontSize:10,color:"var(--muted)"}}>Jun</div>
+                  <div style={{fontFamily:"Sora",fontWeight:700,fontSize:18,color:"var(--navy)"}}>{d}</div>
+                </div>
+              ))}
+            </div>
+            <button className="btn btn-lime btn-full" style={{marginBottom:8}} onClick={()=>{ onReschedule(apt); onClose(); }}>
+              Confirm New Time →
+            </button>
+            <button className="btn btn-ghost btn-full" onClick={()=>setMode(null)}>Back</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ─── DOCTOR DASHBOARD ─── */
+function DoctorDashboard() {
+  const [schedule,setSchedule]=useState(MOCK_SCHEDULE);
+  const [waitlist]=useState(MOCK_WAITLIST);
+  const [toast,setToast]=useState(null);
+  const [note,setNote]=useState("");
+  const [noteFor,setNoteFor]=useState(null);
+
+  const markAvailable=(slot)=>{
+    setSchedule(prev=>prev.map(s=>s.id===slot.id?{...s,status:"available",patient:"(Available)"}:s));
+    setToast({msg:`Slot ${slot.time} freed. SMS sent to ${waitlist[0]?.name}!`,icon:"📲"});
+    setTimeout(()=>setToast(null),3500);
+  };
+
+  const statusConfig = {
+    completed:     { label:"Done",        dot:"#2ECC71", bg:"rgba(46,204,113,0.1)"  },
+    confirmed:     { label:"Upcoming",    dot:"#3498DB", bg:"rgba(52,152,219,0.1)"  },
+    "running-late":{ label:"Running Late",dot:"#F39C12", bg:"rgba(243,156,18,0.1)"  },
+    available:     { label:"Open Slot",   dot:"#C8F04A", bg:"rgba(200,240,74,0.12)" },
+    missed:        { label:"No-Show",     dot:"#E74C3C", bg:"rgba(231,76,60,0.1)"   },
+  };
+
+  return (
+    <div style={{position:"relative",height:"100%",overflow:"hidden",display:"flex",flexDirection:"column"}}>
+      {toast && <Toast {...toast} onDone={()=>setToast(null)}/>}
+      <div style={{padding:"16px 20px 8px",flexShrink:0}}>
+        <div style={{fontFamily:"Sora",fontWeight:700,fontSize:20,color:"var(--navy)",marginBottom:2}}>Good morning, Dr. Maha 👋</div>
+        <div style={{fontSize:13,color:"var(--muted)"}}>Sweifieh Clinic · Thursday, Jun 15</div>
+        <div className="stat-grid" style={{marginTop:14}}>
+          <div className="stat-card"><div className="stat-label">Today's Patients</div><div className="stat-value">7</div><div className="stat-delta up">↑ 2 refilled</div></div>
+          <div className="stat-card"><div className="stat-label">Waitlist</div><div className="stat-value">{waitlist.length}</div><div className="stat-delta" style={{color:"var(--info)"}}>📋 3 waiting</div></div>
+        </div>
+      </div>
+
+      <div style={{flex:1,overflowY:"auto",padding:"0 20px 90px"}}>
+        <div style={{fontFamily:"Sora",fontWeight:600,fontSize:16,color:"var(--navy)",marginBottom:14,marginTop:8}}>Today's Schedule</div>
+
+        {schedule.map((slot,i)=>{
+          const cfg = statusConfig[slot.status]||statusConfig.confirmed;
+          return (
+            <div key={slot.id} className="card fade-up" style={{marginBottom:10,animationDelay:(i*0.05)+"s"}}>
+              <div style={{display:"flex",gap:12,alignItems:"center"}}>
+                <div style={{width:4,height:48,borderRadius:4,background:cfg.dot,flexShrink:0}}/>
+                <div style={{flex:1}}>
+                  <div style={{fontWeight:600,fontSize:14,color:"var(--navy)",marginBottom:2}}>{slot.time} — {slot.patient}</div>
+                  <span style={{fontSize:11,padding:"2px 8px",borderRadius:100,background:cfg.bg,color:cfg.dot,fontWeight:500}}>{cfg.label}</span>
+                </div>
+                {(slot.status==="missed"||slot.status==="available") && slot.status!=="available" && (
+                  <button className="btn btn-lime" style={{fontSize:12,padding:"8px 12px"}} onClick={()=>markAvailable(slot)}>
+                    📢 Open Slot
+                  </button>
+                )}
+                {slot.status==="available" && (
+                  <span className="badge badge-lime">✓ Waitlist Notified</span>
+                )}
+                {slot.status==="running-late" && (
+                  <span className="badge badge-warning">🕐 +15 min</span>
+                )}
+              </div>
+              {noteFor===slot.id && (
+                <div style={{marginTop:12}}>
+                  <textarea value={note} onChange={e=>setNote(e.target.value)} placeholder="Clinical notes..." style={{width:"100%",border:"1.5px solid var(--border)",borderRadius:"var(--radius-sm)",padding:"10px",fontSize:13,fontFamily:"DM Sans",resize:"none",height:72,outline:"none"}}/>
+                  <button className="btn btn-primary" style={{marginTop:6,padding:"8px 14px",fontSize:12}} onClick={()=>setNoteFor(null)}>Save Note</button>
+                </div>
+              )}
+              {slot.status!=="available" && noteFor!==slot.id && (
+                <div style={{marginTop:8,paddingTop:8,borderTop:"1px solid var(--border)"}}>
+                  <button onClick={()=>setNoteFor(slot.id)} style={{background:"none",border:"none",cursor:"pointer",fontSize:12,color:"var(--muted)"}}>✏️ Add Note</button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        {waitlist.length > 0 && (
+          <>
+            <div style={{fontFamily:"Sora",fontWeight:600,fontSize:16,color:"var(--navy)",marginBottom:12,marginTop:20}}>Waitlist Queue 📋</div>
+            {waitlist.map((w,i)=>(
+              <div key={w.id} className="card fade-up" style={{marginBottom:8,display:"flex",alignItems:"center",gap:12}}>
+                <div style={{width:32,height:32,borderRadius:50,background:"var(--navy)",display:"flex",alignItems:"center",justifyContent:"center",color:"var(--lime)",fontWeight:700,fontSize:13}}>{w.priority}</div>
+                <div style={{flex:1}}>
+                  <div style={{fontWeight:600,fontSize:14,color:"var(--navy)"}}>{w.name}</div>
+                  <div style={{fontSize:12,color:"var(--muted)"}}>Joined at {w.joinedAt}</div>
+                </div>
+                <span className="badge badge-navy">#{w.priority} in queue</span>
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ─── MANAGER DASHBOARD ─── */
+function ManagerDashboard() {
+  const [tab,setTab]=useState(0);
+  const [clinic,setClinic]=useState(0);
+  const s = MANAGER_STATS;
+
+  const Bar = ({val,max=100,color="#C8F04A"}) => (
+    <div style={{height:8,background:"rgba(14,26,46,0.08)",borderRadius:100,overflow:"hidden"}}>
+      <div style={{height:"100%",width:val+"%",background:color,borderRadius:100,transition:"width 0.8s cubic-bezier(0.34,1.56,0.64,1)"}}/>
+    </div>
+  );
+
+  return (
+    <div style={{overflowY:"auto",height:"100%",padding:"0 20px 90px"}}>
+      <div style={{paddingTop:4,marginBottom:16}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4}}>
+          <div>
+            <div style={{fontFamily:"Sora",fontWeight:700,fontSize:20,color:"var(--navy)"}}>Manager Overview</div>
+            <div style={{fontSize:13,color:"var(--muted)"}}>All Clinics · June 2025</div>
+          </div>
+          <span className="badge badge-lime">Live</span>
+        </div>
+      </div>
+
+      <div className="tabs" style={{marginBottom:20}}>
+        {["Overview","Clinics","Loyalty"].map((t,i)=>(
+          <div key={i} className={`tab ${tab===i?"active":""}`} onClick={()=>setTab(i)}>{t}</div>
+        ))}
+      </div>
+
+      {tab===0 && (
+        <div className="fade-up">
+          <div className="stat-grid" style={{marginBottom:14}}>
+            <div className="stat-card"><div className="stat-label">No-Show Rate</div><div className="stat-value" style={{color:"var(--danger)"}}>31%</div><div className="stat-delta up">↓ 4% this month</div></div>
+            <div className="stat-card"><div className="stat-label">Slot Refill Rate</div><div className="stat-value" style={{color:"var(--success)"}}>74%</div><div className="stat-delta up">↑ 12% this month</div></div>
+            <div className="stat-card"><div className="stat-label">Utilization</div><div className="stat-value">{s.utilization}%</div><div className="stat-delta up">↑ 6%</div></div>
+            <div className="stat-card"><div className="stat-label">Appointments</div><div className="stat-value">{s.totalAppointments.toLocaleString()}</div><div className="stat-delta" style={{color:"var(--info)"}}>This month</div></div>
+          </div>
+
+          <div className="card" style={{marginBottom:14}}>
+            <div style={{fontFamily:"Sora",fontWeight:600,fontSize:15,color:"var(--navy)",marginBottom:14}}>Refill Performance</div>
+            {s.clinics.map((c,i)=>(
+              <div key={i} style={{marginBottom:12}}>
+                <div style={{display:"flex",justifyContent:"space-between",marginBottom:5}}>
+                  <span style={{fontSize:13,fontWeight:500,color:"var(--navy)"}}>{c.name}</span>
+                  <span style={{fontSize:13,color:"var(--muted)"}}>{c.refill}% refilled</span>
+                </div>
+                <Bar val={c.refill} color={c.refill>=75?"#2ECC71":c.refill>=60?"#C8F04A":"#E74C3C"}/>
+              </div>
+            ))}
+          </div>
+
+          <div className="card card-navy" style={{marginBottom:14}}>
+            <div style={{fontFamily:"Sora",fontWeight:600,fontSize:15,color:"var(--lime)",marginBottom:12}}>Waitlist Algorithm Impact</div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
+              <div><div style={{fontSize:11,color:"rgba(255,255,255,0.4)",marginBottom:4}}>AVG WAIT TIME</div><div style={{fontFamily:"Sora",fontWeight:700,fontSize:24,color:"white"}}>{s.avgWaitMinutes} min</div></div>
+              <div><div style={{fontSize:11,color:"rgba(255,255,255,0.4)",marginBottom:4}}>SMS SENT TODAY</div><div style={{fontFamily:"Sora",fontWeight:700,fontSize:24,color:"var(--lime)"}}>47</div></div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab===1 && (
+        <div className="fade-up">
+          <div style={{display:"flex",gap:8,marginBottom:14,overflowX:"auto",paddingBottom:4}}>
+            {CLINICS.map((c,i)=>(
+              <div key={i} onClick={()=>setClinic(i)} style={{
+                flexShrink:0,padding:"8px 16px",borderRadius:100,cursor:"pointer",border:"1.5px solid",fontWeight:500,fontSize:13,
+                borderColor:clinic===i?"var(--navy)":"var(--border)",
+                background:clinic===i?"var(--navy)":"var(--white)",
+                color:clinic===i?"white":"var(--navy)"
+              }}>{c}</div>
+            ))}
+          </div>
+          {(() => {
+            const c = s.clinics[clinic];
+            return (
+              <div>
+                <div className="stat-grid" style={{marginBottom:14}}>
+                  <div className="stat-card"><div className="stat-label">No-Show Rate</div><div className="stat-value" style={{color:"var(--danger)"}}>{c.noShow}%</div></div>
+                  <div className="stat-card"><div className="stat-label">Slot Refill</div><div className="stat-value" style={{color:"var(--success)"}}>{c.refill}%</div></div>
+                </div>
+                <div className="card">
+                  <div style={{fontFamily:"Sora",fontWeight:600,fontSize:15,marginBottom:14}}>Doctor Utilization</div>
+                  <Bar val={c.util}/>
+                  <div style={{fontSize:13,color:"var(--muted)",marginTop:8,textAlign:"center"}}>{c.util}% utilization rate</div>
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
+      {tab===2 && (
+        <div className="fade-up">
+          <div className="card card-navy" style={{marginBottom:14,textAlign:"center"}}>
+            <div style={{fontSize:12,color:"rgba(255,255,255,0.4)",marginBottom:6}}>REWARDED PATIENTS</div>
+            <div style={{fontFamily:"Sora",fontWeight:700,fontSize:42,color:"var(--lime)"}}>{s.rewardedPatients}</div>
+            <div style={{fontSize:13,color:"rgba(255,255,255,0.6)"}}>patients earning points this month</div>
+          </div>
+          <div className="card" style={{marginBottom:14}}>
+            <div style={{fontFamily:"Sora",fontWeight:600,fontSize:15,color:"var(--navy)",marginBottom:14}}>Loyalty Impact on Attendance</div>
+            {[["Loyal patients (50+ pts)","No-show rate: 8%","green"],["Standard patients","No-show rate: 31%","muted"],["New patients","No-show rate: 38%","muted"]].map(([a,b,c],i)=>(
+              <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+                <div>
+                  <div style={{fontSize:13,fontWeight:500,color:"var(--navy)"}}>{a}</div>
+                  <div style={{fontSize:12,color:"var(--muted)"}}>{b}</div>
+                </div>
+                {c==="green"&&<span className="badge badge-success">★ Best</span>}
+              </div>
+            ))}
+          </div>
+          <div className="card">
+            <div style={{fontFamily:"Sora",fontWeight:600,fontSize:15,color:"var(--navy)",marginBottom:8}}>Points Distributed</div>
+            <div style={{fontFamily:"Sora",fontWeight:700,fontSize:36,color:"var(--navy)"}}>3,120</div>
+            <div style={{fontSize:13,color:"var(--muted)"}}>total points awarded this month</div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─── PATIENT HOME ─── */
+function PatientHome({ onBook, calConnected, onCalConnect }) {
+  const [greeting] = useState(()=>{
+    const h = new Date().getHours();
+    return h<12?"Good morning":"h<17"?"Good afternoon":"Good evening";
+  });
+  return (
+    <div style={{overflowY:"auto",height:"100%",padding:"0 20px 90px"}}>
+      {/* Hero */}
+      <div className="card card-navy fade-up" style={{marginBottom:16,overflow:"hidden",position:"relative"}}>
+        <div style={{position:"absolute",top:-30,right:-30,width:120,height:120,borderRadius:"50%",background:"rgba(200,240,74,0.1)"}}/>
+        <div style={{position:"absolute",bottom:-40,right:20,width:80,height:80,borderRadius:"50%",background:"rgba(200,240,74,0.06)"}}/>
+        <div style={{position:"relative"}}>
+          <div style={{fontSize:13,color:"rgba(255,255,255,0.5)",marginBottom:6}}>Good morning 👋</div>
+          <div style={{fontFamily:"Sora",fontWeight:700,fontSize:22,color:"white",marginBottom:4}}>Layla Al-Rashidi</div>
+          <div style={{fontSize:13,color:"rgba(255,255,255,0.5)",marginBottom:14}}>35 pts · 15 away from your reward 🎁</div>
+          <button className="btn btn-lime" style={{fontSize:13,padding:"10px 18px"}} onClick={()=>onBook(DOCTORS[0])}>
+            + Book Appointment
+          </button>
+        </div>
+      </div>
+
+      <LoyaltyWidget points={35}/>
+      <CalendarConnect onConnect={onCalConnect} connected={calConnected}/>
+
+      {/* Upcoming */}
+      <div style={{fontFamily:"Sora",fontWeight:600,fontSize:16,color:"var(--navy)",marginBottom:12}}>Upcoming</div>
+      <div className="card fade-up" style={{marginBottom:16,display:"flex",gap:12,alignItems:"center"}}>
+        <div style={{width:48,height:56,background:"var(--navy)",borderRadius:"var(--radius-sm)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center"}}>
+          <div style={{fontSize:10,color:"rgba(255,255,255,0.5)"}}>JUN</div>
+          <div style={{fontFamily:"Sora",fontWeight:700,fontSize:22,color:"var(--lime)"}}>15</div>
+        </div>
+        <div style={{flex:1}}>
+          <div style={{fontWeight:600,fontSize:15,color:"var(--navy)",marginBottom:2}}>Dr. Maha Al-Hassan</div>
+          <div style={{fontSize:13,color:"var(--muted)"}}>10:00 AM · General Medicine · Sweifieh</div>
+        </div>
+        <span className="badge badge-success">✓ Confirmed</span>
+      </div>
+
+      {/* Doctors */}
+      <div style={{fontFamily:"Sora",fontWeight:600,fontSize:16,color:"var(--navy)",marginBottom:12}}>Find a Doctor</div>
+      {DOCTORS.slice(0,4).map((d,i)=>(
+        <div key={d.id} style={{marginBottom:10,animationDelay:(i*0.07)+"s"}}>
+          <DoctorCard doc={d} onBook={onBook}/>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ─── PATIENT APPOINTMENTS ─── */
+function PatientAppointments({ onCancel, onLate, onReschedule }) {
+  const [apts,setApts]=useState(MOCK_APPOINTMENTS);
+  const [activeApt,setActiveApt]=useState(null);
+
+  return (
+    <div style={{overflowY:"auto",height:"100%",padding:"0 20px 90px",paddingTop:4}}>
+      {activeApt && (
+        <CancelModal
+          apt={activeApt}
+          onClose={()=>setActiveApt(null)}
+          onCancel={apt=>{ setApts(p=>p.map(a=>a.id===apt.id?{...a,status:"cancelled"}:a)); setActiveApt(null); }}
+          onLate={(apt,min)=>setActiveApt(null)}
+          onReschedule={apt=>setActiveApt(null)}
+        />
+      )}
+      <div style={{fontFamily:"Sora",fontWeight:700,fontSize:20,color:"var(--navy)",marginBottom:4}}>My Appointments</div>
+      <div style={{fontSize:13,color:"var(--muted)",marginBottom:16}}>Tap any appointment to manage</div>
+      {apts.map(apt=>(
+        <AppointmentCard
+          key={apt.id}
+          apt={apt}
+          onCancel={apt=>setActiveApt(apt)}
+          onLate={apt=>setActiveApt(apt)}
+          onReschedule={apt=>setActiveApt(apt)}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* ─── PATIENT PROFILE & LOYALTY ─── */
+function PatientProfile({ points }) {
+  const [celebration,setCelebration]=useState(false);
+  const streaks = [true,true,true,false,true,false,true];
+  return (
+    <div style={{overflowY:"auto",height:"100%",padding:"0 20px 90px",paddingTop:4}}>
+      {celebration && <Confetti x={160} y={100}/>}
+      <div style={{textAlign:"center",marginBottom:20}}>
+        <div style={{width:72,height:72,borderRadius:"50%",background:"var(--navy)",margin:"0 auto 12px",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"Sora",fontWeight:700,fontSize:24,color:"var(--lime)"}}>LR</div>
+        <div style={{fontFamily:"Sora",fontWeight:700,fontSize:20,color:"var(--navy)"}}>Layla Al-Rashidi</div>
+        <div style={{fontSize:13,color:"var(--muted)"}}>Patient since Jan 2024</div>
+      </div>
+
+      <LoyaltyWidget points={points}/>
+
+      <div className="card fade-up" style={{marginBottom:14}}>
+        <div style={{fontFamily:"Sora",fontWeight:600,fontSize:15,color:"var(--navy)",marginBottom:12}}>Attendance Streak 🔥</div>
+        <div style={{display:"flex",gap:6,justifyContent:"center",marginBottom:12}}>
+          {streaks.map((on,i)=>(
+            <div key={i} style={{width:36,height:36,borderRadius:10,background:on?"var(--navy)":"rgba(14,26,46,0.06)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:16}}>
+              {on?"✅":"○"}
+            </div>
+          ))}
+        </div>
+        <div style={{textAlign:"center",fontSize:13,color:"var(--muted)"}}>5/7 appointments attended on time</div>
+      </div>
+
+      <div className="card fade-up" style={{marginBottom:14}}>
+        <div style={{fontFamily:"Sora",fontWeight:600,fontSize:15,color:"var(--navy)",marginBottom:12}}>My Rewards 🎁</div>
+        <div style={{display:"flex",flexDirection:"column",gap:10}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 14px",background:"rgba(200,240,74,0.1)",borderRadius:"var(--radius-sm)"}}>
+            <div>
+              <div style={{fontWeight:600,fontSize:14,color:"var(--navy)"}}>5% Discount</div>
+              <div style={{fontSize:12,color:"var(--muted)"}}>Earned at 25 pts · Expires Jul 2025</div>
+            </div>
+            <span className="badge badge-lime">Active</span>
+          </div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 14px",background:"var(--cream)",borderRadius:"var(--radius-sm)"}}>
+            <div>
+              <div style={{fontWeight:600,fontSize:14,color:"var(--muted)"}}>10% Discount</div>
+              <div style={{fontSize:12,color:"var(--muted)"}}>Unlock at 50 pts</div>
+            </div>
+            <span className="badge badge-navy">🔒 15 pts away</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="card card-navy fade-up">
+        <div style={{fontFamily:"Sora",fontWeight:600,fontSize:15,color:"var(--lime)",marginBottom:8}}>💙 Thank You!</div>
+        <div style={{fontSize:13,color:"rgba(255,255,255,0.7)",lineHeight:1.7}}>By attending on time, you help us serve more patients and make healthcare better for everyone in our community.</div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── ROOT APP ─── */
+function LoadingScreen(){
+  return(
+    <div style={{minHeight:"100vh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",background:"var(--cream)"}}>
+      <div style={{fontFamily:"Sora",fontWeight:800,fontSize:36,color:"var(--navy)",letterSpacing:-1,marginBottom:24}}>Sehha<span style={{color:"var(--lime-dark)"}}>+</span></div>
+      <div className="loading-dots"><span/><span/><span/></div>
+    </div>
+  );
+}
+
+function AuthScreen({view,onSwitch,onLogin}){
+  const [form,setForm]=useState({name:'',email:'',password:'',role:'patient',specialty:'',clinic:'',phone:''});
+  const [loading,setLoading]=useState(false);
+  const [error,setError]=useState('');
+  const upd=(k,v)=>setForm(f=>({...f,[k]:v}));
+
+  const submit=async()=>{
+    setError('');
+    if(!form.email||!form.password){setError('Email and password are required.');return;}
+    if(view==='signup'&&!form.name){setError('Full name is required.');return;}
+    setLoading(true);
+    try{
+      const url=view==='login'?'auth/login.php':'auth/signup.php';
+      const body=view==='login'?{email:form.email,password:form.password}:form;
+      const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)});
+      const data=await res.json();
+      if(data.error)setError(data.error);
+      else onLogin(data.user);
+    }catch(e){setError('Connection error — make sure XAMPP is running.');}
+    setLoading(false);
+  };
+
+  return(
+    <div style={{minHeight:"100vh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",background:"var(--cream)",padding:"20px"}}>
+      <div style={{textAlign:"center",marginBottom:28}}>
+        <div style={{fontFamily:"Sora",fontWeight:800,fontSize:36,color:"var(--navy)",letterSpacing:-1,marginBottom:6}}>Sehha<span style={{color:"var(--lime-dark)"}}>+</span></div>
+        <div style={{fontSize:14,color:"var(--muted)"}}>Smart Healthcare Queue System</div>
+      </div>
+      <div style={{width:"100%",maxWidth:360,background:"var(--white)",borderRadius:"var(--radius-xl)",padding:"28px 24px",boxShadow:"var(--card-shadow-hover)"}}>
+        <div className="tabs" style={{marginBottom:20}}>
+          <div className={`tab ${view==='login'?'active':''}`} onClick={()=>{onSwitch('login');setError('');}}>Log In</div>
+          <div className={`tab ${view==='signup'?'active':''}`} onClick={()=>{onSwitch('signup');setError('');}}>Sign Up</div>
+        </div>
+        {view==='signup'&&(
+          <div style={{marginBottom:14}}>
+            <label className="input-label">Full Name</label>
+            <input className="input" placeholder="Your full name" value={form.name} onChange={e=>upd('name',e.target.value)}/>
+          </div>
+        )}
+        <div style={{marginBottom:14}}>
+          <label className="input-label">Email</label>
+          <input className="input" type="email" placeholder="your@email.com" value={form.email} onChange={e=>upd('email',e.target.value)}/>
+        </div>
+        <div style={{marginBottom:view==='signup'?14:20}}>
+          <label className="input-label">Password</label>
+          <input className="input" type="password" placeholder={view==='signup'?"Min. 8 characters":"Password"} value={form.password} onChange={e=>upd('password',e.target.value)} onKeyDown={e=>e.key==='Enter'&&submit()}/>
+        </div>
+        {view==='signup'&&(
+          <>
+            <div style={{marginBottom:14}}>
+              <label className="input-label">I am a</label>
+              <div style={{display:"flex",gap:8}}>
+                {[{v:"patient",l:"Patient"},{v:"doctor",l:"Doctor"},{v:"manager",l:"Manager"}].map(r=>(
+                  <button key={r.v} onClick={()=>upd('role',r.v)} style={{flex:1,padding:"10px 4px",border:`1.5px solid ${form.role===r.v?"var(--navy)":"var(--border)"}`,borderRadius:"var(--radius-sm)",background:form.role===r.v?"var(--navy)":"transparent",color:form.role===r.v?"white":"var(--muted)",fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",transition:"all 0.15s"}}>
+                    {r.l}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {form.role==='doctor'&&(
+              <>
+                <div style={{marginBottom:14}}>
+                  <label className="input-label">Specialty</label>
+                  <input className="input" placeholder="e.g. General Medicine" value={form.specialty} onChange={e=>upd('specialty',e.target.value)}/>
+                </div>
+                <div style={{marginBottom:14}}>
+                  <label className="input-label">Clinic</label>
+                  <select className="input" value={form.clinic} onChange={e=>upd('clinic',e.target.value)} style={{appearance:"auto"}}>
+                    <option value="">Select clinic</option>
+                    {CLINICS.map(c=><option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+              </>
+            )}
+            {form.role==='patient'&&(
+              <div style={{marginBottom:14}}>
+                <label className="input-label">Phone (optional)</label>
+                <input className="input" placeholder="+962 7X XXX XXXX" value={form.phone} onChange={e=>upd('phone',e.target.value)}/>
+              </div>
+            )}
+          </>
+        )}
+        {error&&<div style={{background:"rgba(231,76,60,0.1)",color:"var(--danger)",padding:"10px 14px",borderRadius:"var(--radius-sm)",fontSize:13,marginBottom:14}}>{error}</div>}
+        <button className="btn btn-primary btn-full" onClick={submit} disabled={loading}>
+          {loading?<div className="loading-dots"><span/><span/><span/></div>:(view==='login'?'Log In':'Create Account')}
+        </button>
+        <p style={{textAlign:"center",marginTop:16,fontSize:13,color:"var(--muted)"}}>
+          {view==='login'?"Don't have an account? ":"Already have an account? "}
+          <span onClick={()=>{onSwitch(view==='login'?'signup':'login');setError('');}} style={{color:"var(--navy)",fontWeight:600,cursor:"pointer",textDecoration:"underline"}}>
+            {view==='login'?'Sign up':'Log in'}
+          </span>
+        </p>
+      </div>
+      <div style={{marginTop:24,fontSize:12,color:"var(--muted)",textAlign:"center",lineHeight:1.8}}>
+        🏥 Dr. Ahmed's Clinic Network<br/>Sweifieh · Khalda · Jubeiha · Marka
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [currentUser,setCurrentUser]=useState(null);
+  const [role,setRole]=useState(null);
+  const [authView,setAuthView]=useState('login');
+  const [authLoading,setAuthLoading]=useState(true);
+  const [tab,setTab]=useState(0);
+  const [bookingDoctor,setBookingDoctor]=useState(null);
+  const [calConnected,setCalConnected]=useState(false);
+  const [points,setPoints]=useState(35);
+  const [toast,setToast]=useState(null);
+  const [confetti,setConfetti]=useState(null);
+
+  useEffect(()=>{
+    fetch('auth/session_check.php',{credentials:'same-origin'})
+      .then(r=>r.json())
+      .then(d=>{
+        if(d.authenticated){
+          setCurrentUser(d.user);
+          setRole(d.user.role);
+          if(d.user.loyalty_points)setPoints(d.user.loyalty_points);
+        }
+      })
+      .catch(()=>{})
+      .finally(()=>setAuthLoading(false));
+  },[]);
+
+  const showToast=(msg,icon="✅")=>{
+    setToast({msg,icon});
+    setTimeout(()=>setToast(null),3000);
+  };
+
+  const handleBooked=(doc,date,time)=>{
+    showToast(`Booked with ${doc.name} at ${time}!`,"🎉");
+    setConfetti({x:180,y:200});
+    setTimeout(()=>setConfetti(null),1500);
+  };
+
+  const handleLogin=(user)=>{
+    setCurrentUser(user);
+    setRole(user.role);
+    if(user.loyalty_points)setPoints(Number(user.loyalty_points));
+  };
+
+  const handleLogout=()=>{
+    fetch('auth/logout.php',{credentials:'same-origin'}).catch(()=>{});
+    setCurrentUser(null);
+    setRole(null);
+    setTab(0);
+  };
+
+  if(authLoading)return <LoadingScreen/>;
+  if(!currentUser)return <AuthScreen view={authView} onSwitch={setAuthView} onLogin={handleLogin}/>;
+
+  /* DOCTOR VIEW */
+  if(role==="doctor") return (
+    <div className="app-shell">
+      {toast && <Toast {...toast} onDone={()=>setToast(null)}/>}
+      <div className="top-bar">
+        <div className="logo">Sehha<span>+</span></div>
+        <div style={{display:"flex",gap:8,alignItems:"center"}}>
+          <span className="badge badge-lime">{currentUser.name}</span>
+          <button className="btn btn-icon" onClick={handleLogout} style={{fontSize:14}}>✕</button>
+        </div>
+      </div>
+      <div className="page-content" style={{paddingBottom:0}}>
+        <DoctorDashboard/>
+      </div>
+    </div>
+  );
+
+  /* MANAGER VIEW */
+  if(role==="manager") return (
+    <div className="app-shell">
+      <div className="top-bar">
+        <div className="logo">Sehha<span>+</span></div>
+        <button className="btn btn-icon" onClick={handleLogout} style={{fontSize:14}}>✕</button>
+      </div>
+      <div className="page-content">
+        <ManagerDashboard/>
+      </div>
+    </div>
+  );
+
+  /* PATIENT VIEW */
+  const patientTabs = [
+    { icon:"🏠", label:"Home" },
+    { icon:"📋", label:"Appointments" },
+    { icon:"⭐", label:"Rewards" },
+  ];
+
+  return (
+    <div className="app-shell">
+      {toast && <Toast {...toast} onDone={()=>setToast(null)}/>}
+      {confetti && <Confetti x={confetti.x} y={confetti.y}/>}
+
+      {bookingDoctor && (
+        <BookingFlow
+          doctor={bookingDoctor}
+          onClose={()=>setBookingDoctor(null)}
+          onBooked={handleBooked}
+          calendarConnected={calConnected}
+        />
+      )}
+
+      <div className="top-bar">
+        <div className="logo">Sehha<span>+</span></div>
+        <div style={{display:"flex",gap:8,alignItems:"center"}}>
+          <span className="badge badge-lime">{points} pts</span>
+          <button className="btn btn-icon" onClick={handleLogout} style={{fontSize:14}}>✕</button>
+        </div>
+      </div>
+
+      <div className="page-content">
+        {tab===0 && <PatientHome onBook={d=>{setBookingDoctor(d);}} calConnected={calConnected} onCalConnect={()=>{setCalConnected(true);showToast("Google Calendar connected! 🗓️","✅");}}/>}
+        {tab===1 && <PatientAppointments onCancel={()=>{}} onLate={()=>{}} onReschedule={()=>{}}/>}
+        {tab===2 && <PatientProfile points={points}/>}
+      </div>
+
+      <div className="bottom-nav">
+        {patientTabs.map((t,i)=>(
+          <div key={i} className={`nav-item ${tab===i?"active":""}`} onClick={()=>setTab(i)}>
+            <span className="nav-icon">{t.icon}</span>
+            <span>{t.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════
+  SEHHA PLUS — TECHNICAL DOCUMENTATION (Hidden from UI)
+  ═══════════════════════════════════════════════════════════
+
+  ─── 1. DATABASE SCHEMA (PostgreSQL) ─────────────────────────
+
+  CREATE TABLE clinics (
+    id         SERIAL PRIMARY KEY,
+    name       VARCHAR(100) NOT NULL,
+    address    TEXT,
+    phone      VARCHAR(20),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  );
+
+  CREATE TABLE doctors (
+    id         SERIAL PRIMARY KEY,
+    clinic_id  INT REFERENCES clinics(id),
+    full_name  VARCHAR(150) NOT NULL,
+    specialty  VARCHAR(100),
+    bio        TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  );
+
+  CREATE TABLE users (
+    id           SERIAL PRIMARY KEY,
+    full_name    VARCHAR(150) NOT NULL,
+    phone        VARCHAR(20) UNIQUE NOT NULL,
+    email        VARCHAR(200) UNIQUE,
+    cal_token    TEXT,  -- encrypted Google Calendar OAuth token
+    created_at   TIMESTAMPTZ DEFAULT NOW()
+  );
+
+  CREATE TABLE appointments (
+    id           SERIAL PRIMARY KEY,
+    user_id      INT REFERENCES users(id),
+    doctor_id    INT REFERENCES doctors(id),
+    clinic_id    INT REFERENCES clinics(id),
+    scheduled_at TIMESTAMPTZ NOT NULL,
+    status       VARCHAR(30) DEFAULT 'confirmed',
+      -- confirmed | completed | cancelled | missed | running_late
+    minutes_late INT DEFAULT 0,
+    notes        TEXT,
+    created_at   TIMESTAMPTZ DEFAULT NOW()
+  );
+
+  CREATE TABLE waitlist (
+    id           SERIAL PRIMARY KEY,
+    user_id      INT REFERENCES users(id),
+    doctor_id    INT REFERENCES doctors(id),
+    clinic_id    INT REFERENCES clinics(id),
+    desired_date DATE NOT NULL,
+    priority     INT NOT NULL,
+    notified_at  TIMESTAMPTZ,
+    accepted_at  TIMESTAMPTZ,
+    status       VARCHAR(20) DEFAULT 'waiting',
+    created_at   TIMESTAMPTZ DEFAULT NOW()
+  );
+
+  CREATE TABLE loyalty_points (
+    id             SERIAL PRIMARY KEY,
+    user_id        INT REFERENCES users(id),
+    appointment_id INT REFERENCES appointments(id),
+    points         INT NOT NULL,
+    reason         VARCHAR(100),
+    created_at     TIMESTAMPTZ DEFAULT NOW()
+  );
+
+  CREATE TABLE rewards (
+    id           SERIAL PRIMARY KEY,
+    user_id      INT REFERENCES users(id),
+    reward_type  VARCHAR(100),
+    discount_pct INT,
+    unlocked_at  TIMESTAMPTZ DEFAULT NOW(),
+    expires_at   TIMESTAMPTZ,
+    redeemed     BOOLEAN DEFAULT FALSE
+  );
+
+  ─── 2. JAVA WAITLIST ALGORITHM ──────────────────────────────
+
+  @Service
+  @Transactional
+  public class WaitlistService {
+
+    @Autowired AppointmentRepository apptRepo;
+    @Autowired WaitlistRepository waitlistRepo;
+    @Autowired LoyaltyService loyaltyService;
+    @Autowired SmsService smsService; // mocked
+
+    // Called when a slot is cancelled or marked missed by doctor
+    public void handleSlotFreed(Long appointmentId) {
+      Appointment freed = apptRepo.findById(appointmentId)
+        .orElseThrow(() -> new EntityNotFoundException("Appointment not found"));
+
+      freed.setStatus(freed.getStatus().equals("confirmed") ? "cancelled" : "missed");
+      apptRepo.save(freed);
+
+      // Query waitlist ordered by priority (join time)
+      List<Waitlist> queue = waitlistRepo
+        .findByDoctorIdAndDesiredDateAndStatus(
+          freed.getDoctorId(),
+          freed.getScheduledAt().toLocalDate(),
+          "waiting",
+          Sort.by("priority", "createdAt")
+        );
+
+      if (queue.isEmpty()) return;
+
+      Waitlist next = queue.get(0);
+      next.setNotifiedAt(Instant.now());
+      next.setStatus("notified");
+      waitlistRepo.save(next);
+
+      // Mock SMS trigger
+      String msg = String.format(
+        "Hi %s! A slot opened with Dr. %s on %s at %s. Reply YES to confirm within 15 mins.",
+        next.getUser().getFullName(),
+        freed.getDoctor().getFullName(),
+        freed.getScheduledAt().toLocalDate(),
+        freed.getScheduledAt().toLocalTime()
+      );
+      smsService.send(next.getUser().getPhone(), msg);
+
+      // Schedule expiry check after 15 min — offer to next in queue if no reply
+      scheduleExpiryCheck(freed, queue, 1);
+    }
+
+    private void scheduleExpiryCheck(Appointment slot, List<Waitlist> queue, int idx) {
+      if (idx >= queue.size()) return;
+      // In production: use Spring @Scheduled or Quartz
+      CompletableFuture.delayedExecutor(15, TimeUnit.MINUTES).execute(() -> {
+        Waitlist notified = queue.get(idx - 1);
+        if (!"accepted".equals(notified.getStatus())) {
+          notified.setStatus("expired");
+          waitlistRepo.save(notified);
+          // Offer to next
+          Waitlist nextUp = queue.get(idx);
+          nextUp.setNotifiedAt(Instant.now());
+          nextUp.setStatus("notified");
+          waitlistRepo.save(nextUp);
+          smsService.send(nextUp.getUser().getPhone(), buildSmsMessage(nextUp, slot));
+          scheduleExpiryCheck(slot, queue, idx + 1);
+        }
+      });
+    }
+
+    // Called by patient confirming via SMS reply or app tap
+    public Appointment acceptWaitlistOffer(Long waitlistId, Long appointmentId) {
+      Waitlist entry = waitlistRepo.findById(waitlistId).orElseThrow();
+      Appointment newApt = new Appointment();
+      newApt.setUserId(entry.getUserId());
+      // Copy slot details from freed appointment
+      Appointment freed = apptRepo.findById(appointmentId).orElseThrow();
+      newApt.setDoctorId(freed.getDoctorId());
+      newApt.setClinicId(freed.getClinicId());
+      newApt.setScheduledAt(freed.getScheduledAt());
+      newApt.setStatus("confirmed");
+      apptRepo.save(newApt);
+      entry.setStatus("accepted");
+      entry.setAcceptedAt(Instant.now());
+      waitlistRepo.save(entry);
+      return newApt;
+    }
+  }
+
+  ─── 3. REST API ENDPOINTS ───────────────────────────────────
+
+  PATIENT:
+    GET    /api/clinics                          - List all clinics
+    GET    /api/doctors?clinic=&specialty=       - Filter doctors
+    GET    /api/doctors/{id}/availability?date=  - Available time slots
+    POST   /api/appointments                     - Book appointment
+    GET    /api/appointments/me                  - Patient's appointments
+    PUT    /api/appointments/{id}/cancel         - 1-click cancel
+    PUT    /api/appointments/{id}/late?minutes=  - Running late notification
+    PUT    /api/appointments/{id}/reschedule     - Reschedule
+    POST   /api/waitlist                         - Join waitlist
+    DELETE /api/waitlist/{id}                    - Leave waitlist
+    GET    /api/loyalty/me                       - Points, rewards, history
+    POST   /api/calendar/connect                 - Link Google Calendar
+    GET    /api/calendar/suggestions?doctorId=&date= - Smart slot suggestions
+
+  DOCTOR:
+    GET    /api/doctor/schedule?date=            - Day schedule
+    PUT    /api/doctor/appointments/{id}/mark-missed - Trigger waitlist
+    POST   /api/doctor/appointments/{id}/notes   - Add clinical note
+    GET    /api/doctor/waitlist                  - Current waitlist
+
+  MANAGER:
+    GET    /api/manager/stats?from=&to=          - Network-wide KPIs
+    GET    /api/manager/stats/clinic/{id}        - Per-clinic breakdown
+    GET    /api/manager/loyalty/stats            - Loyalty programme analytics
+    GET    /api/manager/refill-rate              - Slot refill performance
+
+  ─── 4. PITCH STRATEGY ───────────────────────────────────────
+
+  • EMPATHY-FIRST ARCHITECTURE: Every interaction — from the 1-click cancel sheet
+    to the running-late notification — removes friction from the patient's path.
+    The system bets that most no-shows are accidents, not malice. By making
+    cancellation easier than ignoring the appointment, we convert no-shows into
+    cancellations that feed the waitlist engine.
+
+  • CLOSED-LOOP WAITLIST ENGINE: The moment a slot is freed (by patient or doctor),
+    the algorithm fires an SMS offer chain with a 15-minute accept window. Freed
+    slots become filled slots in minutes, not empty hours. This directly attacks
+    the 31% no-show rate by ensuring that even a missed appointment still results
+    in a paying patient in the chair.
+
+  • POSITIVE REINFORCEMENT FLYWHEEL: The loyalty system rewards attendance with
+    redeemable discounts — never punishing absence. Loyal patients (50+ pts) show
+    only 8% no-show rates vs. 31% baseline. The more the system is used, the
+    better it performs: a self-reinforcing loop of empathy, engagement, and
+    measurably improved clinic utilization.
+-->
+</body>
+</html>
